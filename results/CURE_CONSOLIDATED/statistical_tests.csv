@@ -1,0 +1,7 @@
+baseline,metric,n_pairs,mean_difference_ms,std_difference_ms,cure_wins,cure_losses,p_value,p_holm,significant
+Fixed-RF2,mean_response_ms,3,-1160.169888888889,354.98800392504086,0,3,0.25,1,0
+Fixed-RF3,mean_response_ms,3,301.3920555555554,301.75946586190355,3,0,0.25,1,0
+Fixed-RF4,mean_response_ms,3,766.185208333333,583.2252093088834,3,0,0.25,1,0
+Frequency,mean_response_ms,3,903.4089999999997,382.61894086537706,3,0,0.25,1,0
+LightGBM-Only,mean_response_ms,3,1358.300208333333,1203.6766880606142,3,0,0.25,1,0
+QR-Midpoint,mean_response_ms,3,843.4953472222218,382.6472119518402,3,0,0.25,1,0

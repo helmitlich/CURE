@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+*.class
+*.bak
+*.lock
+
+venv/
+.venv/
+packages/
+profiling/
+build/
+
+datasets/IBM/raw/
+datasets/IBM/processed/
+datasets/IBM/training/
+
+.env
+.DS_Store
+Thumbs.db
+
+# Generated check output and local configuration
+results/CURE_REAL_W1_AGGREGATED_RECOMPUTED.csv
+.env.local
+
+# Release preparation
+/finalize_CURE_GITHUB.sh
+/aggregate_CURE_HDFS.py
+*_RECOMPUTED.csv
+*.tmp
