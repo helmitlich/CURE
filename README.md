@@ -337,3 +337,81 @@ Please cite the associated CURE manuscript when using the implementation or expe
 
 The IBM Object Store traces are third-party data. The code license does not grant rights over those traces or derived data. Prepared arrays, object mappings, trace-derived outputs and other data files may be distributed only under the applicable data terms. If a release omits these files, obtain the source archives under their original terms and use the preparation scripts. The physical source HDFS dataset is not included.
 
+## Extended Storage Cost Analysis
+
+### Objective
+
+The storage cost weight (ws) defines the relative cost of storing one byte during a control window and transferring one byte over the network. It is a configurable policy parameter, not a measured monetary cost.
+
+The equal-weight configuration (ws = 1) assigns the same unit cost to storage consumption and network transfers.
+
+### Experimental Configuration
+
+The extended sensitivity analysis considers seven storage weights:
+
+- 0.01
+- 0.05
+- 0.1
+- 0.2
+- 0.5
+- 1
+- 2
+
+All other parameters remain unchanged, including the trained prediction models, workloads, storage capacity, change budget, prediction horizon, and nominal interval coverage.
+
+The analysis covers seven replication methods across three workloads, resulting in 147 method-workload-weight configurations.
+
+A separate equal-weight evaluation includes LightGBM-Hysteresis, with its margin selected from validation data.
+
+### Evaluation Metrics
+
+The evaluation reports:
+
+- Network traffic.
+- Storage consumption.
+- Replica creation volume.
+- RF changes.
+- Unprofitable RF changes.
+- Unprofitable replica removals.
+- Total replication cost.
+
+To compare configurations under a common cost definition, the results also include costs computed with reference weights of 0.1 and 1.
+
+### Main Observations
+
+On W1, CURE reduces unprofitable replica removals compared with QR-Midpoint for storage weights from 0.01 to 1.
+
+At ws = 0.5, the reduction reaches 96.23% (345 to 13 removals).
+
+At ws = 1, the reduction is 86.21% (87 to 12 removals).
+
+The differences between CURE and QR-Midpoint remain small or absent on W2 and W3.
+
+These results show that the benefit of the uncertainty-aware removal condition depends on workload characteristics and the storage cost weight.
+
+### Reproduction
+
+Run the following commands from the repository root:
+
+    python scripts/run_CURE_EQUAL_WEIGHT.py
+    python scripts/run_CURE_WEIGHT_SENSITIVITY.py
+
+No model retraining or HDFS execution is required.
+
+Before reproduction, move the archived CURE_EQUAL_WEIGHT and CURE_WEIGHT_SENSITIVITY output directories outside the results directory to avoid overwriting the published results.
+
+The scripts verify numerical agreement with the archived reference configurations.
+
+### Result Files
+
+| Path | Description |
+|---|---|
+| results/CURE_EQUAL_WEIGHT/summary.csv | Equal-weight results for eight methods |
+| results/CURE_EQUAL_WEIGHT/comparisons.csv | Comparison with CURE |
+| results/CURE_EQUAL_WEIGHT/uncertainty_diagnostics.csv | CURE and QR-Midpoint comparison |
+| results/CURE_WEIGHT_SENSITIVITY/summary.csv | All 147 configurations |
+| results/CURE_WEIGHT_SENSITIVITY/comparisons.csv | Pairwise comparisons with CURE |
+| results/CURE_WEIGHT_SENSITIVITY/cure_only.csv | Storage weight sensitivity of CURE |
+| results/CURE_WEIGHT_SENSITIVITY/cure_vs_qr.csv | Impact of the uncertainty-aware removal condition |
+
+The original HDFS experiments and literature comparisons retain their reference storage weight of 0.1. The extended experiments are trace-based and complement the original evaluation.

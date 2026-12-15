@@ -1,0 +1,4 @@
+workload,cure_cost,qr_cost,cure_changes,qr_changes,cure_increases,qr_increases,cure_unprofitable,qr_unprofitable,cure_bad_decreases,qr_bad_decreases
+W1,94593.86477182004,94602.33039682003,10239,10455,194,262,61,160,12,87
+W2,70713.05015159286,70713.05015159286,10000,10000,0,0,0,0,0,0
+W3,41049.3359375,41049.3359375,9286,9286,11,11,9,9,0,0
