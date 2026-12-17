@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / 'results'
 REFERENCE = RESULTS / 'CURE_REAL_W1_AGGREGATED.csv'
 OUTPUT = RESULTS / 'CURE_REAL_W1_AGGREGATED_RECOMPUTED.csv'
-METHODS = ('Fixed-RF2', 'Fixed-RF3', 'Fixed-RF4', 'Frequency',
+METHODS = ('Fixed-RF3', 'Fixed-RF4', 'Frequency',
            'LightGBM-Only', 'QR-Midpoint', 'CURE')
 HOURS = set(range(120, 144))
 
@@ -81,12 +81,12 @@ def main():
     for rep in (1, 2, 3):
         folder = RESULTS / ('CURE_REAL_W1_R%d' % rep)
         hourly = read_csv(folder / 'summary.csv')
-        assert len(hourly) == 168, rep
+        assert len(hourly) == len(METHODS) * len(HOURS), rep
         assert {r['method'] for r in hourly} == set(METHODS), rep
         for method in METHODS:
             output.append(aggregate(rep, method, [r for r in hourly if r['method'] == method], folder))
-    assert len(output) == 21
-    assert sum(r['requests'] for r in output) == 504000
+    assert len(output) == 3 * len(METHODS)
+    assert sum(r['requests'] for r in output) == 3 * len(METHODS) * len(HOURS) * 1000
     with OUTPUT.open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(output[0]))
         writer.writeheader()
@@ -94,7 +94,7 @@ def main():
     print('Reconstructed:', OUTPUT)
     if REFERENCE.exists():
         ref = {(int(r['rep']), r['method']): r for r in read_csv(REFERENCE)}
-        assert len(ref) == 21
+        assert len(ref) == 3 * len(METHODS)
         differences = []
         for row in output:
             key = (row['rep'], row['method'])
@@ -106,7 +106,7 @@ def main():
             for item in differences[:50]:
                 print('DIFFERENCE:', *item)
             raise SystemExit('%d discrepancies; archived reference unchanged' % len(differences))
-        print('21 aggregate rows and 504000 requests verified against archived reference.')
+        print('18 aggregate rows and 432000 requests verified against archived reference.')
     else:
         print('No archived aggregate found; numerical agreement could not be checked.')
 

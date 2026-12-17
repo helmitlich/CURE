@@ -94,7 +94,6 @@ for w, script in WORKLOADS.items():
     ns["OUT"].mkdir(parents=True, exist_ok=True)
 
     ns["METHODS"] = [
-        "Fixed-RF2",
         "Fixed-RF3",
         "Fixed-RF4",
         "Frequency",

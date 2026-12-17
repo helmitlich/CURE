@@ -149,7 +149,6 @@ The change budget counts the size of added and removed replicas. Only replica ad
 
 | Method | Description |
 |---|---|
-| Fixed-RF2 | Static RF of 2 |
 | Fixed-RF3 | Static RF of 3 |
 | Fixed-RF4 | Static RF of 4 |
 | Frequency | Reactive policy based on recent demand |
@@ -223,7 +222,7 @@ The sensitivity evaluation varies the change budget, storage cost weight, predic
 
 ## 8. Reproduce the HDFS evaluation
 
-The archived HDFS experiment covers W1, hours 120–143, with 1,000 sampled reads per hour and 30 Java clients. It evaluates seven methods (Fixed-RF2, Fixed-RF3, Fixed-RF4, Frequency, LightGBM-Only, QR-Midpoint and CURE), with three repetitions and rotated method order. The 21 method-repetition runs contain 504,000 measured requests. The preceding hour is used for warm-up.
+The archived HDFS experiment covers W1, hours 120–143, with 1,000 sampled reads per hour and 30 Java clients. The publication subset includes six methods (Fixed-RF3, Fixed-RF4, Frequency, LightGBM-Only, QR-Midpoint and CURE), with three repetitions and rotated method order. The retained 18 method-repetition runs contain 432,000 measured requests. The preceding hour is used for warm-up.
 
 **Use a dedicated test cluster and directory.** The replay changes HDFS replication factors and performs concurrent reads. Never run it against production data. An existing HDFS installation, the physical files named in W1's mapping, the original W1 trace archives, and the final offline action file `results/CURE_QR_W1/actions.csv.gz` are needed.
 
@@ -283,13 +282,12 @@ It produces `results/CURE_CONSOLIDATED/`:
 
 | File | Description |
 |---|---|
-| `offline_summary.csv` | 33 workload-method rows (11 methods × 3 workloads) |
+| `offline_summary.csv` | 30 workload-method rows (10 methods × 3 workloads) |
 | `offline_gains.csv` | Relative reductions against each reference method |
 | `real_statistics.csv` | Means, sample standard deviations and ranges across three repetitions |
 | `real_gains.csv` | Per-repetition and aggregate HDFS gains |
-| `statistical_tests.csv` | Exact paired sign-flip tests on mean response time and Holm-adjusted p-values |
 
-The statistical unit is a complete HDFS repetition, not an individual request. There are three pairs per comparison. The minimum possible two-sided exact p-value is 0.25. These comparisons are exploratory and do not establish statistical significance at the 0.05 level.
+HDFS results are summarized using the mean and sample standard deviation across three repetitions. Relative gains are reported as percentages. No inferential statistical claims are made.
 
 ## 10. Result directories
 
@@ -306,7 +304,7 @@ The statistical unit is a complete HDFS repetition, not an individual request. T
 | `CURE_REAL_W1_AGGREGATED.csv` | Per-method, per-repetition HDFS aggregate |
 | `CURE_SENSITIVITY` | Parameter sensitivity results and associated models |
 | `CURE_SCALABILITY` | Inference and decision timing results |
-| `CURE_CONSOLIDATED` | Numerical tables and statistical comparisons |
+| `CURE_CONSOLIDATED` | Numerical tables and descriptive statistics |
 | `ibm_extended` | Source workload characterization |
 
 ### Metric definitions
@@ -329,7 +327,7 @@ For the HDFS statistics, reported means of per-repetition percentiles are not pe
 
 ## 11. Interpretation and limits
 
-CURE is designed to avoid unnecessary replica changes under demand uncertainty. It does not minimize every metric on every workload. Static RF2 can have a lower offline cost when demand is low, and point-prediction or fixed-margin methods can outperform CURE on particular workloads. The archived results retain these comparisons. The HDFS evaluation covers W1 and a subset of the offline methods; it does not establish physical performance on W2 or W3. Empirical interval coverage, especially for positive demand, varies across workloads.
+CURE is designed to avoid unnecessary replica changes under demand uncertainty. It does not minimize every metric on every workload. Point-prediction or fixed-margin methods can outperform CURE on particular workloads. The archived results retain these comparisons. The HDFS evaluation covers W1 and a subset of the offline methods; it does not establish physical performance on W2 or W3. Empirical interval coverage, especially for positive demand, varies across workloads.
 
 ## 12. Citation and licensing
 

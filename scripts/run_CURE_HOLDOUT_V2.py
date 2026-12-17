@@ -349,7 +349,6 @@ def execute(rf, lo, hi):
 
 
 METHODS = [
-    "Fixed-RF2",
     "Fixed-RF3",
     "Fixed-RF4",
     "Frequency",

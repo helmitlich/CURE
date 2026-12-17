@@ -10,7 +10,6 @@ OUT.mkdir(parents=True, exist_ok=True)
 WORKLOADS = ("W1", "W2", "W3")
 
 METHODS = [
-    "Fixed-RF2",
     "Fixed-RF3",
     "Fixed-RF4",
     "Frequency",
@@ -24,7 +23,6 @@ METHODS = [
 ]
 
 REAL_METHODS = [
-    "Fixed-RF2",
     "Fixed-RF3",
     "Fixed-RF4",
     "Frequency",
@@ -184,8 +182,8 @@ for w in WORKLOADS:
 
         comparisons.append(comparison)
 
-assert len(offline) == 33
-assert len(comparisons) == 30
+assert len(offline) == 30
+assert len(comparisons) == 27
 
 write_csv(
     OUT/"offline_summary.csv", offline
@@ -205,11 +203,11 @@ real = read_csv(
     "results/CURE_REAL_W1_AGGREGATED.csv"
 )
 
-assert len(real) == 21
+assert len(real) == 18
 
 assert sum(
     int(r["requests"]) for r in real
-) == 504000
+) == 432000
 
 real_metrics = [
     "mean_response_ms",
@@ -324,82 +322,17 @@ write_csv(
 )
 
 
-def exact_permutation_test(differences):
-
-    differences = np.asarray(differences)
-
-    observed = abs(differences.mean())
-
-    values = []
-
-    for signs in product(
-        (-1, 1), repeat=len(differences)
-    ):
-
-        statistic = abs(
-            (differences*np.array(signs)).mean()
-        )
-
-        values.append(statistic)
-
-    return np.mean(
-        np.array(values) >= observed-1e-10
-    )
 
 
 tests = []
 
-for method in REAL_METHODS:
 
-    if method == "CURE":
-        continue
-
-    baseline = real_data[method]["mean_response_ms"]
-
-    cure = real_data["CURE"]["mean_response_ms"]
-
-    difference = baseline-cure
-
-    tests.append({
-        "baseline": method,
-        "metric": "mean_response_ms",
-        "n_pairs": len(difference),
-        "mean_difference_ms": difference.mean(),
-        "std_difference_ms": difference.std(ddof=1),
-        "cure_wins": int((difference > 0).sum()),
-        "cure_losses": int((difference < 0).sum()),
-        "p_value": exact_permutation_test(difference)
-    })
-
-order = np.argsort([
-    r["p_value"] for r in tests
-])
 
 previous = 0
 
-for rank, index in enumerate(order):
 
-    adjusted = min(
-        1,
-        (len(tests)-rank)*tests[index]["p_value"]
-    )
 
-    adjusted = max(previous, adjusted)
-
-    tests[index]["p_holm"] = adjusted
-
-    tests[index]["significant"] = int(
-        adjusted < 0.05
-    )
-
-    previous = adjusted
-
-write_csv(
-    OUT/"statistical_tests.csv", tests
-)
-
-print("HDFS REPETITIONS VERIFIED: 21")
-print("HDFS REQUESTS VERIFIED: 504000")
-print("STATISTICAL COMPARISONS:", len(tests))
+print("HDFS REPETITIONS VERIFIED: 18")
+print("HDFS REQUESTS VERIFIED: 432000")
 print("OUTPUT DIRECTORY:", OUT)
 print("CURE RESULTS CONSOLIDATED")

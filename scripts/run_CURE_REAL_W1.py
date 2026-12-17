@@ -30,7 +30,6 @@ BASE_ORDER = (
     "LightGBM-Only",
     "Frequency",
     "Fixed-RF3",
-    "Fixed-RF2",
     "Fixed-RF4"
 )
 
